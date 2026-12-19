@@ -85,3 +85,12 @@ loom {
         }
     }
 }
+
+// Optional WorldEdit bridge. Only load WorldEditImport when the server has WorldEdit.
+repositories {
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+dependencies { compileOnly('maven.modrinth:worldedit:ByRNkO83') { transitive = false } }

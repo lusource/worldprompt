@@ -1,0 +1,6 @@
+{
+  "required": true,
+  "package": "dev.worldprompt.mixin",
+  "client": ["WandScrollMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

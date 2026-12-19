@@ -18,7 +18,11 @@ public final class WorldPromptFabric implements ModInitializer {
         ServerTickEvents.END_SERVER_TICK.register(WorldPrompt::tick);
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
                 WorldPrompt.disconnected(handler.player.getUUID()));
-        CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) ->
-                WorldPrompt.register(dispatcher));
+        Wand.listen();
+        OutlinePacket.register();
+        CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> {
+            WorldPrompt.register(dispatcher);
+            Wand.register(dispatcher);
+        });
     }
 }

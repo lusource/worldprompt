@@ -1,3 +1,18 @@
+## Fabric Wand fork · Minecraft 26.3
+
+Install this fork **instead of** the original Fabric mod. Keep Fabric API and WorldPrompt Core 1.1.0. In multiplayer the server needs the fork. Install it on the client too for line rendering and Shift+scroll. The download table below refers to upstream builds without these changes.
+
+| Action | Result |
+|---|---|
+| `/wp wand` | Receive a tagged wooden axe (blaze rod if WorldEdit is loaded). Requires creative mode or prompt permission, plus both corner permissions. |
+| Left / right click a block with the wand in your main hand | Set the green first corner / pink second corner. Both blocks are included. |
+| `/wp height 30` | Keep the bottom and set the total height to 30 blocks. |
+| Shift+wheel or `/wp height up`, `/wp height down` | Raise or lower the top by one. |
+| `/wp import` | Copy your current WorldEdit cuboid in this dimension. Optional integration targets WorldEdit Fabric 7.4.6. |
+| `/wpoutline` | Toggle line rendering locally. Cyan marks the selection and amber marks running jobs. |
+
+Use `/wp prompt` as usual. The outline is visible through walls, even while holding other items. Selection limits still apply at submission. Clients without the fork retain upstream particle feedback.
+
 <p align="center">
   <img src="logo-circle.svg" alt="WorldPrompt logo: a quill writing beside three outlined blocks" width="160">
 </p>

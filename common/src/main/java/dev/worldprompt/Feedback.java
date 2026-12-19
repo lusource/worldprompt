@@ -22,6 +22,11 @@ import org.slf4j.LoggerFactory;
 
 /** Everything the player sees and hears: chat, the action bar, selection and job outlines, and note-block sounds. */
 final class Feedback {
+    interface OutlineSink {
+        boolean show(ServerPlayer player, Selection selection, String job);
+    }
+    static OutlineSink outline = (player, selection, job) -> false;
+
     private static final Logger LOG = LoggerFactory.getLogger("worldprompt");
     private static final String[] SPINNER = {"Ooo", "oOo", "ooO", "ooo"};
     private final MinecraftServer server;
@@ -127,6 +132,10 @@ final class Feedback {
         ServerPlayer player = owner(job);
         if (player == null) return;
         if (ticks % 10 == 0 && !job.cancelling && player.level().dimension().equals(job.snapshot.dimension)) {
+            var b = job.snapshot.bounds;
+            if (outline.show(player, new Selection(job.snapshot.dimension,
+                    new net.minecraft.core.BlockPos(b.minX(), b.minY(), b.minZ()),
+                    new net.minecraft.core.BlockPos(b.maxX(), b.maxY(), b.maxZ())), job.id)) return;
             ServerLevel level = job.level(server);
             job.snapshot.bounds.edges(config.maxParticleSegments, (x, y, z) -> level.sendParticles(player,
                     // 26.3 booleans are overrideLimiter and alwaysShow; both implement forced visibility.
@@ -140,7 +149,8 @@ final class Feedback {
             UUID owner = entry.getKey();
             ServerPlayer player = server.getPlayerList().getPlayer(owner);
             Selection selection = entry.getValue();
-            if (player == null || !selection.complete() || !player.level().dimension().equals(selection.dimension())) continue;
+            if (player == null || !player.level().dimension().equals(selection.dimension())) continue;
+            if (outline.show(player, selection, "") || !selection.complete()) continue;
             RegionBounds bounds;
             try {
                 bounds = selection.bounds(config.maxSelectionBlocks);

@@ -77,8 +77,25 @@ final class PromptManager implements AutoCloseable {
         if (old == null || !old.dimension().equals(dimension)) old = new Selection(dimension, null, null);
         selections.put(player.getUUID(), first ? new Selection(dimension, pos.immutable(), old.b())
                 : new Selection(dimension, old.a(), pos.immutable()));
+        Feedback.outline.show(player, selections.get(player.getUUID()), "");
         tell(player, (first ? "pos1" : "pos2") + " = " + pos.toShortString() + " · " + dimension.identifier());
     }
+    Selection currentSelection(ServerPlayer player) {
+        Selection s = selections.get(player.getUUID());
+        if (s == null || !s.complete() || !s.dimension().equals(player.level().dimension()))
+            throw new IllegalArgumentException("Select both corners in this dimension first.");
+        return s;
+    }
+
+    RegionBounds replaceSelection(ServerPlayer player, BlockPos a, BlockPos b) {
+        Selection next = new Selection(player.level().dimension(), a.immutable(), b.immutable());
+        RegionBounds bounds = withinBuildHeight(player.level(), next.bounds(config.maxSelectionBlocks),
+                "Selection outside build height.");
+        selections.put(player.getUUID(), next);
+        Feedback.outline.show(player, next, "");
+        return bounds;
+    }
+
     void selectLookedAt(ServerPlayer player) {
         selectLookedAt(player, config.selectionCubeSize, config.selectionCubeSize, config.selectionCubeSize);
     }
@@ -130,6 +147,7 @@ final class PromptManager implements AutoCloseable {
         BlockPos first = new BlockPos(bounds.minX(), bounds.minY(), bounds.minZ());
         BlockPos second = new BlockPos(bounds.maxX(), bounds.maxY(), bounds.maxZ());
         selections.put(player.getUUID(), new Selection(player.level().dimension(), first, second));
+        Feedback.outline.show(player, selections.get(player.getUUID()), "");
         tell(player, "pos1 = " + first.toShortString() + " · pos2 = " + second.toShortString()
                 + " · " + sizeX + " × " + sizeY + " × " + sizeZ
                 + " around " + center.toShortString() + " · " + player.level().dimension().identifier());
